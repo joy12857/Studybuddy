@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,10 +9,13 @@ import 'providers/theme_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/reset_password_screen.dart';
+import 'services/notification_service.dart';
 import 'services/profile_sync_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await NotificationService.instance.init();
 
   await Supabase.initialize(
     url: 'https://klfxswdtprujmapxfqjg.supabase.co',
@@ -30,6 +35,100 @@ Future<void> main() async {
   );
 }
 
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+      };
+}
+
+/// Constrains wide PC / 16:9 web viewports into a centered Android phone layout,
+/// while letting actual mobile devices render natively edge-to-edge.
+class AndroidPhoneViewportWrapper extends StatelessWidget {
+  final Widget child;
+  static const double mobileBreakpoint = 500.0;
+  static const double androidWidth = 412.0;
+  static const double maxAndroidHeight = 892.0;
+
+  const AndroidPhoneViewportWrapper({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mq = MediaQuery.of(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth <= mobileBreakpoint) {
+          return child;
+        }
+
+        final bezelPad = constraints.maxHeight > 700 ? 10.0 : 6.0;
+        final outerMargin = constraints.maxHeight > 740 ? 28.0 : 12.0;
+        final availWidth = (constraints.maxWidth - (bezelPad * 2) - 24)
+            .clamp(320.0, androidWidth);
+        final availHeight = (constraints.maxHeight - (bezelPad * 2) - outerMargin)
+            .clamp(320.0, maxAndroidHeight);
+
+        return Container(
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark
+                  ? const [Color(0xFF020617), Color(0xFF0F172A)]
+                  : const [Color(0xFFE2E8F0), Color(0xFFCCFBF1)],
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Container(
+            padding: EdgeInsets.all(bezelPad),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E293B) : const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(38),
+              border: Border.all(
+                color: isDark
+                    ? const Color(0xFF334155)
+                    : const Color(0xFF1E293B),
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.28),
+                  blurRadius: 32,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: SizedBox(
+                width: availWidth,
+                height: availHeight,
+                child: MediaQuery(
+                  data: mq.copyWith(
+                    size: Size(availWidth, availHeight),
+                    padding: EdgeInsets.zero,
+                    viewPadding: EdgeInsets.zero,
+                  ),
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -40,9 +139,15 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'StudyBuddy',
+      scrollBehavior: const AppScrollBehavior(),
       theme: ThemeProvider.lightTheme,
       darkTheme: ThemeProvider.darkTheme,
       themeMode: themeProvider.themeMode,
+      builder: (context, child) {
+        return AndroidPhoneViewportWrapper(
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const AuthGate(),
     );
   }

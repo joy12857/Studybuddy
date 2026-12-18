@@ -93,4 +93,38 @@ class ProfileSyncService {
       if (dept.isNotEmpty) await prefs.setString('user_dept', dept);
     } catch (_) {}
   }
+
+  /// Clears all cached user data from SharedPreferences upon logout or account deletion.
+  static Future<void> clearLocalProfile() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      const keysToRemove = [
+        'user_name',
+        'user_dept',
+        'user_semester',
+        'user_current_cgpa',
+        'sim_prev_cgpa',
+        'user_last_sem_cgpa',
+        'user_target_cgpa',
+        'sim_target_cgpa',
+        'user_total_credit',
+        'sim_total_credit',
+        'user_completed_credit',
+        'sim_completed_credit',
+        'user_strong_basics',
+        'user_weak_basics',
+        'student_full_name',
+        'student_department',
+        'academic_goals',
+        'saved_moods',
+        'saved_study_tasks',
+        'saved_exam_courses',
+        'saved_student_courses',
+        'booked_counselor_sessions',
+      ];
+      for (final key in keysToRemove) {
+        await prefs.remove(key);
+      }
+    } catch (_) {}
+  }
 }

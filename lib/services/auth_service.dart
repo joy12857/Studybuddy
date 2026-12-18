@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'profile_sync_service.dart';
 import 'supabase_service.dart';
 
 /// Custom exception used by StudyBuddy authentication.
@@ -147,6 +148,7 @@ class AuthService {
           await _supabase.from('moods').delete().eq('user_id', user.id);
         } catch (_) {}
       }
+      await ProfileSyncService.clearLocalProfile();
     } finally {
       await signOut();
     }

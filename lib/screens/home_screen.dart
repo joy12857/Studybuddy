@@ -117,6 +117,140 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _showDeleteAccountDialog() async {
+    final confirmController = TextEditingController();
+    bool isDeleting = false;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: Colors.red.shade600, size: 28),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      "Delete Account?",
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 20),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "This will permanently delete all your data including profile, moods, courses, and CGPA records.",
+                    style: GoogleFonts.outfit(fontSize: 13),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.red.shade200),
+                    ),
+                    child: Text(
+                      "⚠ This action is irreversible.",
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.red.shade800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Type "DELETE" to confirm:',
+                    style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: confirmController,
+                    enabled: !isDeleting,
+                    decoration: InputDecoration(
+                      hintText: "DELETE",
+                      hintStyle: GoogleFonts.outfit(color: Colors.grey.shade400),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.red.shade400, width: 2),
+                      ),
+                    ),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, letterSpacing: 2),
+                    onChanged: (_) => setDialogState(() {}),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isDeleting ? null : () => Navigator.pop(dialogCtx, false),
+                  child: Text(
+                    "Cancel",
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: Colors.grey.shade600),
+                  ),
+                ),
+                ElevatedButton.icon(
+                  icon: isDeleting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.delete_forever_rounded, size: 18),
+                  label: Text(
+                    isDeleting ? "Deleting..." : "Delete Account",
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red.shade600,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  ),
+                  onPressed: confirmController.text.trim() == "DELETE" && !isDeleting
+                      ? () async {
+                          setDialogState(() => isDeleting = true);
+                          try {
+                            await auth.deleteAccount();
+                            if (dialogCtx.mounted) Navigator.pop(dialogCtx, true);
+                          } catch (e) {
+                            setDialogState(() => isDeleting = false);
+                            if (dialogCtx.mounted) {
+                              ScaffoldMessenger.of(dialogCtx).showSnackBar(
+                                SnackBar(
+                                  content: Text("Failed to delete account: $e"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        }
+                      : null,
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (confirmed == true && mounted) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = auth.currentUser;
@@ -351,6 +485,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                   Navigator.pop(context);
                   logout();
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(bottom: 16),
+              child: ListTile(
+                leading: Icon(Icons.delete_forever_rounded, color: Colors.red.shade400),
+                title: Text(
+                  "Delete Account",
+                  style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red.shade400,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(context); // close drawer
+                  _showDeleteAccountDialog();
                 },
               ),
             ),

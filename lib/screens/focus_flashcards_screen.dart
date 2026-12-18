@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/academic_models.dart';
+import '../services/notification_service.dart';
 import '../services/openai_service.dart';
 import '../widgets/interactive_animations.dart';
 
@@ -20,10 +21,12 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
   late TabController _tabController;
 
   // 1. Pomodoro Timer State
+  int _customMinutes = 25;
   int _secondsRemaining = 25 * 60;
   bool _isTimerRunning = false;
   Timer? _timer;
   int _completedSessions = 0;
+  int _totalFocusMinutes = 0;
 
   // 2. Flashcards State
   final List<Flashcard> _flashcards = [
@@ -64,12 +67,187 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+    _loadPomodoroSettings();
     _loadExams();
+  }
+
+  Future<void> _loadPomodoroSettings() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedMins = prefs.getInt('pomodoro_custom_minutes');
+      if (savedMins != null && savedMins >= 1 && savedMins <= 180 && mounted) {
+        setState(() {
+          _customMinutes = savedMins;
+          if (!_isTimerRunning) {
+            _secondsRemaining = savedMins * 60;
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _setPomodoroDuration(int minutes) async {
+    final clamped = minutes.clamp(1, 180);
+    _timer?.cancel();
+    NotificationService.instance.cancelFocusTimer();
+    setState(() {
+      _isTimerRunning = false;
+      _customMinutes = clamped;
+      _secondsRemaining = clamped * 60;
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('pomodoro_custom_minutes', clamped);
+    } catch (_) {}
+  }
+
+  void _showCustomPomodoroDialog() {
+    if (_isTimerRunning) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Pause the timer first to customize duration.",
+              style: GoogleFonts.outfit()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    int tempMinutes = _customMinutes;
+    final customCtrl = TextEditingController(text: tempMinutes.toString());
+    final presets = [5, 15, 25, 45, 60, 90];
+
+    showDialog(
+      context: context,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              title: Row(
+                children: [
+                  const Icon(Icons.timer_outlined, color: Color(0xFF0F766E)),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Customize Pomodoro",
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 19),
+                  ),
+                ],
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      "Quick Presets",
+                      style: GoogleFonts.outfit(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: presets.map((m) {
+                        final selected = tempMinutes == m;
+                        return ChoiceChip(
+                          label: Text(
+                            "${m}m",
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.bold,
+                              color: selected ? Colors.white : const Color(0xFF0F766E),
+                            ),
+                          ),
+                          selected: selected,
+                          selectedColor: const Color(0xFF0F766E),
+                          onSelected: (_) {
+                            setDialogState(() {
+                              tempMinutes = m;
+                              customCtrl.text = m.toString();
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      "Duration: $tempMinutes Minutes",
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 14),
+                    ),
+                    Slider(
+                      value: tempMinutes.toDouble().clamp(1, 180),
+                      min: 1,
+                      max: 180,
+                      divisions: 179,
+                      activeColor: const Color(0xFF0F766E),
+                      label: "$tempMinutes min",
+                      onChanged: (val) {
+                        setDialogState(() {
+                          tempMinutes = val.round();
+                          customCtrl.text = tempMinutes.toString();
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: customCtrl,
+                      keyboardType: TextInputType.number,
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+                      decoration: InputDecoration(
+                        labelText: "Exact Minutes (1 - 180)",
+                        suffixText: "mins",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onChanged: (val) {
+                        final parsed = int.tryParse(val.trim());
+                        if (parsed != null && parsed >= 1 && parsed <= 180) {
+                          setDialogState(() => tempMinutes = parsed);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogCtx),
+                  child: Text("Cancel",
+                      style: GoogleFonts.outfit(color: Colors.grey.shade600)),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0F766E),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () {
+                    final typed = int.tryParse(customCtrl.text.trim());
+                    final finalMinutes = (typed ?? tempMinutes).clamp(1, 180);
+                    _setPomodoroDuration(finalMinutes);
+                    Navigator.pop(dialogCtx);
+                  },
+                  child: Text("Apply ($tempMinutes min)",
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    if (_isTimerRunning) {
+      NotificationService.instance.cancelFocusTimer();
+    }
     _tabController.dispose();
     _notesInputController.dispose();
     super.dispose();
@@ -85,13 +263,26 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
       final dataStr = prefs.getString('saved_exam_courses');
       if (dataStr != null) {
         final List decoded = jsonDecode(dataStr);
+        final loaded = decoded.map((e) => Map<String, dynamic>.from(e)).map((e) {
+          // Parse the date string back to DateTime
+          e['date'] = DateTime.parse(e['date']);
+          return e;
+        }).toList();
         setState(() {
-          _exams = decoded.map((e) => Map<String, dynamic>.from(e)).map((e) {
-            // Parse the date string back to DateTime
-            e['date'] = DateTime.parse(e['date']);
-            return e;
-          }).toList();
+          _exams = loaded;
         });
+        for (final exam in loaded) {
+          final syncId = exam['syncId']?.toString() ?? '';
+          final dt = exam['date'] as DateTime;
+          if (syncId.isNotEmpty && dt.isAfter(DateTime.now())) {
+            NotificationService.instance.scheduleExamReminders(
+              syncId: syncId,
+              courseId: exam['courseId']?.toString() ?? '',
+              courseName: exam['course']?.toString() ?? '',
+              examDate: dt,
+            );
+          }
+        }
       }
     } catch (_) {}
   }
@@ -350,7 +541,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                         backgroundColor: const Color(0xFF0F766E),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
-                      onPressed: () {
+                      onPressed: () async {
                         if (courseIdCtrl.text.isEmpty || courseNameCtrl.text.isEmpty) return;
 
                         final syncId = editIndex != null
@@ -363,7 +554,6 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                           "course": courseNameCtrl.text.trim(),
                           "targetGpa": double.tryParse(targetGpaCtrl.text) ?? 3.5,
                           "date": selectedDate,
-                          "prepPercent": editIndex != null ? (_exams[editIndex]['prepPercent'] ?? 0.0) : 0.0,
                         };
 
                         setState(() {
@@ -376,12 +566,21 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
 
                         _saveExams();
                         _syncExamToCourseManager(examData);
+                        final scheduledCount = await NotificationService.instance.scheduleExamReminders(
+                          syncId: syncId.toString(),
+                          courseId: examData['courseId'].toString(),
+                          courseName: examData['course'].toString(),
+                          examDate: selectedDate,
+                        );
+                        if (!context.mounted) return;
                         Navigator.pop(context);
 
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                                editIndex != null ? "Exam course updated!" : "Exam course added & synced to Grade Manager!",
+                                editIndex != null
+                                    ? "Exam updated & $scheduledCount push reminders scheduled!"
+                                    : "Exam added, synced & $scheduledCount push reminders scheduled!",
                                 style: GoogleFonts.outfit()),
                             backgroundColor: const Color(0xFF0F766E),
                             behavior: SnackBarBehavior.floating,
@@ -412,10 +611,15 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
   void _toggleTimer() {
     if (_isTimerRunning) {
       _timer?.cancel();
+      NotificationService.instance.cancelFocusTimer();
       setState(() {
         _isTimerRunning = false;
       });
     } else {
+      NotificationService.instance.scheduleFocusTimerComplete(
+        Duration(seconds: _secondsRemaining),
+        minutes: _customMinutes,
+      );
       setState(() {
         _isTimerRunning = true;
       });
@@ -428,10 +632,14 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
             _timer?.cancel();
             _isTimerRunning = false;
             _completedSessions++;
-            _secondsRemaining = 25 * 60;
+            _totalFocusMinutes += _customMinutes;
+            _secondsRemaining = _customMinutes * 60;
+            NotificationService.instance.showFocusTimerCompleteNow(
+              minutes: _customMinutes,
+            );
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text("🎉 Pomodoro Session Complete! Take a 5-min break.",
+                content: Text("🎉 $_customMinutes-min Pomodoro Session Complete! Take a break.",
                     style: GoogleFonts.outfit()),
                 backgroundColor: const Color(0xFF0F766E),
               ),
@@ -444,9 +652,10 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
 
   void _resetTimer() {
     _timer?.cancel();
+    NotificationService.instance.cancelFocusTimer();
     setState(() {
       _isTimerRunning = false;
-      _secondsRemaining = 25 * 60;
+      _secondsRemaining = _customMinutes * 60;
     });
   }
 
@@ -522,36 +731,96 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                PulsingGlow(
-                  glowColor: const Color(0xFF0F766E),
-                  child: Container(
-                    width: 220,
-                    height: 220,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF0F766E), Color(0xFF14B8A6)],
+                GestureDetector(
+                  onTap: _showCustomPomodoroDialog,
+                  child: PulsingGlow(
+                    glowColor: const Color(0xFF0F766E),
+                    child: Container(
+                      width: 220,
+                      height: 220,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF0F766E), Color(0xFF14B8A6)],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF0F766E).withValues(alpha: 0.3),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          )
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF0F766E).withValues(alpha: 0.3),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
-                        )
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      _formatTimer(_secondsRemaining),
-                      style: GoogleFonts.outfit(
-                        fontSize: 48,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                      alignment: Alignment.center,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            _formatTimer(_secondsRemaining),
+                            style: GoogleFonts.outfit(
+                              fontSize: 46,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _isTimerRunning ? "Focusing..." : "Tap to customize",
+                            style: GoogleFonts.outfit(
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 22),
+
+                // Customizable Preset & Custom Time Selector
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    ...[15, 25, 45, 60].map((mins) {
+                      final isSelected = _customMinutes == mins;
+                      return ChoiceChip(
+                        label: Text(
+                          "${mins}m",
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            color: isSelected
+                                ? Colors.white
+                                : (isDark ? Colors.white70 : const Color(0xFF0F766E)),
+                          ),
+                        ),
+                        selected: isSelected,
+                        selectedColor: const Color(0xFF0F766E),
+                        onSelected: _isTimerRunning
+                            ? null
+                            : (_) => _setPomodoroDuration(mins),
+                      );
+                    }),
+                    ActionChip(
+                      avatar: const Icon(Icons.tune_rounded,
+                          size: 16, color: Color(0xFF0F766E)),
+                      label: Text(
+                        ![15, 25, 45, 60].contains(_customMinutes)
+                            ? "${_customMinutes}m (Custom)"
+                            : "Custom",
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F766E),
+                        ),
+                      ),
+                      onPressed: _showCustomPomodoroDialog,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -585,7 +854,20 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.notifications_active_outlined,
+                        size: 16, color: Colors.grey.shade500),
+                    const SizedBox(width: 6),
+                    Text(
+                      "Push notification alerts you when timer finishes",
+                      style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade500),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
 
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -613,7 +895,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                           Text("Total Focus Time",
                               style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600)),
                           const SizedBox(height: 4),
-                          Text("${_completedSessions * 25} mins",
+                          Text("$_totalFocusMinutes mins",
                               style: GoogleFonts.outfit(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -752,7 +1034,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
             ),
           ),
 
-          // 3. Exam Countdown & Readiness — MANUAL ADD, EDITABLE
+          // 3. Exam Countdown — MANUAL ADD, EDITABLE
           SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -761,7 +1043,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Upcoming Exams & Revision Countdown",
+                    Text("Upcoming Exams & Countdown",
                         style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.bold)),
                     IconButton(
                       icon: const Icon(Icons.add_circle_rounded,
@@ -773,7 +1055,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  "Add your courses manually. They auto-sync with Course & Grade Manager.",
+                  "Add your courses manually. Auto-syncs with Grade Manager & schedules push alerts.",
                   style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600),
                 ),
                 const SizedBox(height: 14),
@@ -821,11 +1103,11 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                       final exam = _exams[index];
                       final DateTime dt = exam["date"];
                       final int daysLeft = dt.difference(DateTime.now()).inDays;
-                      final double prep = exam["prepPercent"] ?? 0.0;
                       final double targetGpa = (exam["targetGpa"] as num?)?.toDouble() ?? 0.0;
                       final String courseId = exam["courseId"] ?? '';
                       final String timeStr =
                           "${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}";
+                      final String dateStr = "${dt.day}/${dt.month}/${dt.year}";
 
                       return Container(
                         margin: const EdgeInsets.only(bottom: 14),
@@ -855,7 +1137,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        "Target GPA: ${targetGpa.toStringAsFixed(2)} · $timeStr",
+                                        "Target GPA: ${targetGpa.toStringAsFixed(2)} · $dateStr at $timeStr",
                                         style: GoogleFonts.outfit(
                                             fontSize: 12, color: Colors.grey.shade600),
                                       ),
@@ -902,7 +1184,11 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                                           _exams.removeAt(index);
                                         });
                                         _saveExams();
-                                        if (syncId != null) _removeFromCourseManager(syncId);
+                                        if (syncId != null) {
+                                          _removeFromCourseManager(syncId.toString());
+                                          NotificationService.instance
+                                              .cancelExamReminders(syncId.toString());
+                                        }
                                       },
                                       tooltip: "Delete",
                                     ),
@@ -910,43 +1196,24 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 14),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Preparation Readiness:",
-                                    style: GoogleFonts.outfit(fontSize: 13)),
-                                Text("${(prep * 100).toInt()}% Ready",
+                            if (dt.isAfter(DateTime.now())) ...[
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  const Icon(Icons.notifications_active_outlined,
+                                      size: 15, color: Color(0xFF0F766E)),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    "Push reminders active (7d, 1d, 1h before & start)",
                                     style: GoogleFonts.outfit(
-                                        fontWeight: FontWeight.bold,
-                                        color: const Color(0xFF0F766E))),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            // Editable prep slider
-                            SliderTheme(
-                              data: SliderThemeData(
-                                activeTrackColor: const Color(0xFF0F766E),
-                                inactiveTrackColor:
-                                    isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                                thumbColor: const Color(0xFF0F766E),
-                                overlayColor: const Color(0xFF0F766E).withValues(alpha: 0.2),
-                                trackHeight: 8,
+                                      fontSize: 11.5,
+                                      color: const Color(0xFF0F766E),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              child: Slider(
-                                value: prep,
-                                min: 0.0,
-                                max: 1.0,
-                                divisions: 20,
-                                label: "${(prep * 100).toInt()}%",
-                                onChanged: (val) {
-                                  setState(() {
-                                    _exams[index]["prepPercent"] = val;
-                                  });
-                                  _saveExams();
-                                },
-                              ),
-                            ),
+                            ],
                           ],
                         ),
                       );
