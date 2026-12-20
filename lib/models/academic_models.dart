@@ -106,44 +106,6 @@ class ImprovementCourse {
       );
 }
 
-class Flashcard {
-  final String id;
-  final String courseCode;
-  final String question;
-  final String answer;
-  int intervalDays;
-  DateTime nextReview;
-
-  Flashcard({
-    required this.id,
-    required this.courseCode,
-    required this.question,
-    required this.answer,
-    this.intervalDays = 1,
-    DateTime? nextReview,
-  }) : nextReview = nextReview ?? DateTime.now();
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'courseCode': courseCode,
-        'question': question,
-        'answer': answer,
-        'intervalDays': intervalDays,
-        'nextReview': nextReview.toIso8601String(),
-      };
-
-  factory Flashcard.fromJson(Map<String, dynamic> json) => Flashcard(
-        id: json['id'] ?? '',
-        courseCode: json['courseCode'] ?? '',
-        question: json['question'] ?? '',
-        answer: json['answer'] ?? '',
-        intervalDays: json['intervalDays'] ?? 1,
-        nextReview: json['nextReview'] != null
-            ? DateTime.parse(json['nextReview'])
-            : DateTime.now(),
-      );
-}
-
 class ResourceItem {
   final String title;
   final String category;

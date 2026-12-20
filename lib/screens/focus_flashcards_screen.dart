@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/academic_models.dart';
 import '../services/notification_service.dart';
 import '../services/openai_service.dart';
 import '../widgets/interactive_animations.dart';
@@ -28,33 +27,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
   int _completedSessions = 0;
   int _totalFocusMinutes = 0;
 
-  // 2. Flashcards State
-  final List<Flashcard> _flashcards = [
-    Flashcard(
-      id: '1',
-      courseCode: 'CSE-101',
-      question: 'What is the time complexity of Binary Search?',
-      answer: 'O(log N) in a sorted array.',
-    ),
-    Flashcard(
-      id: '2',
-      courseCode: 'MAT-201',
-      question: 'State the Fundamental Theorem of Calculus.',
-      answer:
-          'It connects differentiation and integration, showing they are inverse processes.',
-    ),
-    Flashcard(
-      id: '3',
-      courseCode: 'PHY-102',
-      question: 'What is Gauss\'s Law for Electricity?',
-      answer: 'The net electric flux through any closed surface is proportional to the enclosed electric charge.',
-    ),
-  ];
-
-  int _currentCardIndex = 0;
-  bool _showAnswer = false;
-
-  // 3. Exam Countdown State — starts empty, loaded from SharedPreferences
+  // 2. Exam Countdown State — starts empty, loaded from SharedPreferences
   List<Map<String, dynamic>> _exams = [];
 
   // 4. AI Notes State
@@ -66,7 +39,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _loadPomodoroSettings();
     _loadExams();
   }
@@ -706,7 +679,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          "Focus, Flashcards & Exams",
+          "Focus, Exams & AI Notes",
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
         ),
         bottom: TabBar(
@@ -717,7 +690,6 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
           labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
           tabs: const [
             Tab(icon: Icon(Icons.timer_rounded), text: "Pomodoro"),
-            Tab(icon: Icon(Icons.style_rounded), text: "Flashcards"),
             Tab(icon: Icon(Icons.event_note_rounded), text: "Exams"),
             Tab(icon: Icon(Icons.summarize_rounded), text: "AI Notes"),
           ],
@@ -909,132 +881,7 @@ class _FocusFlashcardsScreenState extends State<FocusFlashcardsScreen>
             ),
           ),
 
-          // 2. Smart Flashcards Spaced Repetition
-          SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Card ${_currentCardIndex + 1} of ${_flashcards.length}",
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                    Chip(
-                      label: Text(_flashcards[_currentCardIndex].courseCode,
-                          style: GoogleFonts.outfit(fontSize: 12, color: Colors.white)),
-                      backgroundColor: const Color(0xFF0F766E),
-                    )
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Flashcard Flip Container
-                GestureDetector(
-                  onTap: () => setState(() => _showAnswer = !_showAnswer),
-                  child: Container(
-                    height: 240,
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: _showAnswer
-                          ? (isDark ? const Color(0xFF0F2728) : Colors.teal.shade50)
-                          : (isDark ? const Color(0xFF1E293B) : Colors.white),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: const Color(0xFF0F766E),
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
-                          blurRadius: 15,
-                          offset: const Offset(0, 6),
-                        )
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _showAnswer ? "ANSWER" : "QUESTION",
-                          style: GoogleFonts.outfit(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                            color: const Color(0xFF0F766E),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _showAnswer
-                              ? _flashcards[_currentCardIndex].answer
-                              : _flashcards[_currentCardIndex].question,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.outfit(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          "Tap to Flip Card 🔄",
-                          style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Rating Spaced Repetition Buttons
-                if (_showAnswer) ...[
-                  Text("Rate Mastery for Spaced Repetition:",
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade400),
-                        onPressed: () {
-                          setState(() {
-                            _showAnswer = false;
-                            _currentCardIndex = (_currentCardIndex + 1) % _flashcards.length;
-                          });
-                        },
-                        child: Text("Hard", style: GoogleFonts.outfit(color: Colors.white)),
-                      ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.amber.shade700),
-                        onPressed: () {
-                          setState(() {
-                            _showAnswer = false;
-                            _currentCardIndex = (_currentCardIndex + 1) % _flashcards.length;
-                          });
-                        },
-                        child: Text("Good", style: GoogleFonts.outfit(color: Colors.white)),
-                      ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.teal),
-                        onPressed: () {
-                          setState(() {
-                            _showAnswer = false;
-                            _currentCardIndex = (_currentCardIndex + 1) % _flashcards.length;
-                          });
-                        },
-                        child: Text("Easy", style: GoogleFonts.outfit(color: Colors.white)),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-
-          // 3. Exam Countdown — MANUAL ADD, EDITABLE
+          // 2. Exam Countdown — MANUAL ADD, EDITABLE
           SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(

@@ -402,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   _drawerItem(
                     icon: Icons.timer_outlined,
-                    title: "Focus & Flashcards",
+                    title: "Focus & Exams",
                     onTap: () {
                       Navigator.pop(context);
                       Navigator.push(
@@ -704,7 +704,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 FadeInSlide(
                   delay: const Duration(milliseconds: 200),
                   child: _dashboardCard(
-                    "Focus & Flashcards",
+                    "Focus & Exams",
                     Icons.timer_outlined,
                     const Color(0xFF8B5CF6),
                     const FocusFlashcardsScreen(),
