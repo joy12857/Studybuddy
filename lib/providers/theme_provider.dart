@@ -11,7 +11,8 @@ class ThemeProvider extends ChangeNotifier {
 
   bool get isDarkMode {
     if (_themeMode == ThemeMode.system) {
-      final brightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
+      final brightness =
+          WidgetsBinding.instance.platformDispatcher.platformBrightness;
       return brightness == Brightness.dark;
     }
     return _themeMode == ThemeMode.dark;
@@ -57,7 +58,7 @@ class ThemeProvider extends ChangeNotifier {
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF0F766E), // Deep Teal
+        seedColor: const Color.fromARGB(255, 21, 160, 149), // Deep Teal
         brightness: Brightness.light,
         primary: const Color(0xFF0F766E),
         secondary: const Color(0xFF0D9488),

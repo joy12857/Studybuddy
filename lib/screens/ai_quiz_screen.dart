@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -13,8 +12,9 @@ class AiQuizScreen extends StatefulWidget {
 
 class _AiQuizScreenState extends State<AiQuizScreen> {
   final OpenAIService _aiService = OpenAIService();
-  final TextEditingController topicController =
-      TextEditingController(text: "Data Structures & Algorithms");
+  final TextEditingController topicController = TextEditingController(
+    text: "Data Structures & Algorithms",
+  );
 
   String selectedSubject = "Computer Science";
   String selectedDifficulty = "Medium";
@@ -26,14 +26,22 @@ class _AiQuizScreenState extends State<AiQuizScreen> {
   int? selectedAnswerIndex;
   int score = 0;
   bool isSubmitted = false;
+  bool isAiGenerated = false;
 
   final List<String> subjects = [
     "Computer Science",
+    "Computer Architecture and Memory Systems",
+    "Introduction to Programming",
+    "EEE",
+    "BBA",
+    "Law",
+    "English",
     "Mathematics",
     "Physics",
     "Biology & Chemistry",
     "Economics & Business",
-    "Literature & History"
+    "Literature & History",
+    "Others",
   ];
 
   final List<String> difficulties = ["Easy", "Medium", "Hard"];
@@ -55,83 +63,59 @@ class _AiQuizScreenState extends State<AiQuizScreen> {
       selectedAnswerIndex = null;
       score = 0;
       isSubmitted = false;
+      isAiGenerated = false;
     });
 
-    final prompt = '''
-Generate a 4-question multiple-choice quiz on the topic "$topic" in "$selectedSubject" with "$selectedDifficulty" difficulty.
-Respond ONLY with a valid JSON array of objects. Do not include markdown code block ticks, backticks, or any additional text.
-JSON schema:
-[
-  {
-    "question": "Clear question text here?",
-    "options": ["Option A", "Option B", "Option C", "Option D"],
-    "correctIndex": 0,
-    "explanation": "Brief explanation of why this answer is correct."
-  }
-]
-''';
-
     try {
-      final rawResponse = await _aiService.sendMessage(prompt);
-      String cleaned = rawResponse
-          .replaceAll('```json', '')
-          .replaceAll('```', '')
-          .trim();
+      final result = await _aiService.generateQuiz(
+        subject: selectedSubject,
+        topic: topic,
+        difficulty: selectedDifficulty,
+        questionCount: 4,
+      );
 
-      int startIdx = cleaned.indexOf('[');
-      int endIdx = cleaned.lastIndexOf(']');
-      if (startIdx != -1 && endIdx != -1) {
-        cleaned = cleaned.substring(startIdx, endIdx + 1);
+      final generatedQuestions = List<Map<String, dynamic>>.from(
+        result['questions'] as List,
+      );
+      final fromAi = result['isAiGenerated'] == true;
+
+      if (!mounted) return;
+      if (generatedQuestions.isEmpty) {
+        throw Exception('No quiz questions returned.');
       }
 
-      final List parsed = jsonDecode(cleaned);
       setState(() {
-        quizQuestions = parsed.map((item) {
-          return {
-            "question": item["question"] ?? "Question",
-            "options": List<String>.from(item["options"] ?? []),
-            "correctIndex": item["correctIndex"] ?? 0,
-            "explanation": item["explanation"] ?? "",
-          };
-        }).toList();
+        quizQuestions = generatedQuestions;
+        isAiGenerated = fromAi;
         isQuizActive = true;
         isGenerating = false;
       });
-    } catch (e) {
+
+      if (!fromAi) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.orange.shade800,
+            content: Text(
+              "Could not reach Groq AI. Loaded offline quiz for $topic.",
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+          ),
+        );
+      }
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         isGenerating = false;
-        // Fallback default sample quiz if network parses error
-        quizQuestions = [
-          {
-            "question": "What is the worst-case time complexity of QuickSort?",
-            "options": ["O(N log N)", "O(N^2)", "O(N)", "O(1)"],
-            "correctIndex": 1,
-            "explanation":
-                "QuickSort degrades to O(N^2) when the pivot choice is poor (e.g. sorted array with first/last element pivot)."
-          },
-          {
-            "question": "Which data structure follows the LIFO principle?",
-            "options": ["Queue", "Stack", "Array", "Linked List"],
-            "correctIndex": 1,
-            "explanation": "Stack follows Last-In, First-Out (LIFO)."
-          },
-          {
-            "question":
-                "What is the average lookup time for a Hash Table with good hashing?",
-            "options": ["O(1)", "O(N)", "O(log N)", "O(N^2)"],
-            "correctIndex": 0,
-            "explanation":
-                "A hash table achieves average constant time O(1) key lookup."
-          }
-        ];
-        isQuizActive = true;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text("Loaded sample quiz for $topic",
-              style: GoogleFonts.outfit()),
+          backgroundColor: Colors.red.shade700,
+          content: Text(
+            "Failed to generate quiz for $topic. Please check your connection and try again.",
+            style: GoogleFonts.outfit(color: Colors.white),
+          ),
         ),
       );
     }
@@ -198,15 +182,19 @@ JSON schema:
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.auto_awesome_rounded,
-                            color: Colors.white, size: 28),
+                        const Icon(
+                          Icons.auto_awesome_rounded,
+                          color: Colors.white,
+                          size: 28,
+                        ),
                         const SizedBox(width: 10),
                         Text(
                           "AI Quiz Generator",
                           style: GoogleFonts.outfit(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white),
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
                       ],
                     ),
@@ -214,7 +202,9 @@ JSON schema:
                     Text(
                       "Generate instant adaptive multiple-choice quizzes for any subject & topic to test active recall.",
                       style: GoogleFonts.outfit(
-                          fontSize: 14, color: Colors.white.withValues(alpha: 0.9)),
+                        fontSize: 14,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
                     ),
                   ],
                 ),
@@ -224,18 +214,23 @@ JSON schema:
               Text(
                 "Select Subject",
                 style: GoogleFonts.outfit(
-                    fontSize: 15, fontWeight: FontWeight.bold),
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: selectedSubject,
-                decoration:
-                    const InputDecoration(prefixIcon: Icon(Icons.school_outlined)),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.school_outlined),
+                ),
                 items: subjects
-                    .map((s) => DropdownMenuItem(
-                          value: s,
-                          child: Text(s, style: GoogleFonts.outfit()),
-                        ))
+                    .map(
+                      (s) => DropdownMenuItem(
+                        value: s,
+                        child: Text(s, style: GoogleFonts.outfit()),
+                      ),
+                    )
                     .toList(),
                 onChanged: (val) {
                   if (val != null) setState(() => selectedSubject = val);
@@ -246,7 +241,9 @@ JSON schema:
               Text(
                 "Specific Topic",
                 style: GoogleFonts.outfit(
-                    fontSize: 15, fontWeight: FontWeight.bold),
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -262,7 +259,9 @@ JSON schema:
               Text(
                 "Difficulty Level",
                 style: GoogleFonts.outfit(
-                    fontSize: 15, fontWeight: FontWeight.bold),
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -276,8 +275,9 @@ JSON schema:
                           child: Text(
                             d,
                             style: GoogleFonts.outfit(
-                              fontWeight:
-                                  isSel ? FontWeight.bold : FontWeight.normal,
+                              fontWeight: isSel
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
                               color: isSel ? Colors.white : null,
                             ),
                           ),
@@ -301,7 +301,8 @@ JSON schema:
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0F766E),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   onPressed: isGenerating ? null : _generateQuiz,
                   child: isGenerating
@@ -309,20 +310,25 @@ JSON schema:
                           height: 24,
                           width: 24,
                           child: CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 2.5),
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                          ),
                         )
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.play_arrow_rounded,
-                                color: Colors.white),
+                            const Icon(
+                              Icons.play_arrow_rounded,
+                              color: Colors.white,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               "Generate & Start Quiz",
                               style: GoogleFonts.outfit(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white),
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
                           ],
                         ),
@@ -333,16 +339,40 @@ JSON schema:
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    "Question ${currentQuestionIndex + 1} of ${quizQuestions.length}",
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold, fontSize: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Question ${currentQuestionIndex + 1} of ${quizQuestions.length}",
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isAiGenerated
+                              ? "Generated by Groq AI • ${topicController.text.trim()}"
+                              : "Offline Mode • ${topicController.text.trim()}",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isAiGenerated
+                                ? const Color(0xFF0F766E)
+                                : Colors.orange.shade700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   TextButton.icon(
                     onPressed: () => setState(() => isQuizActive = false),
                     icon: const Icon(Icons.close_rounded, size: 18),
                     label: Text("Quit", style: GoogleFonts.outfit()),
-                  )
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -364,14 +394,18 @@ JSON schema:
                   color: isDark ? const Color(0xFF1E293B) : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFE2E8F0)),
+                    color: isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
+                  ),
                 ),
                 child: Text(
                   quizQuestions[currentQuestionIndex]["question"],
                   style: GoogleFonts.outfit(
-                      fontSize: 17, fontWeight: FontWeight.bold, height: 1.4),
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    height: 1.4,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -380,25 +414,29 @@ JSON schema:
               ...List.generate(
                 (quizQuestions[currentQuestionIndex]["options"] as List).length,
                 (optIdx) {
-                  final optText = quizQuestions[currentQuestionIndex]["options"]
-                      [optIdx];
-                  final isCorrect = optIdx ==
+                  final optText =
+                      quizQuestions[currentQuestionIndex]["options"][optIdx];
+                  final isCorrect =
+                      optIdx ==
                       quizQuestions[currentQuestionIndex]["correctIndex"];
                   final isSelected = selectedAnswerIndex == optIdx;
 
                   Color borderCol = isDark
                       ? const Color(0xFF334155)
                       : const Color(0xFFE2E8F0);
-                  Color bgCol =
-                      isDark ? const Color(0xFF1E293B) : Colors.white;
+                  Color bgCol = isDark ? const Color(0xFF1E293B) : Colors.white;
 
                   if (selectedAnswerIndex != null) {
                     if (isCorrect) {
                       borderCol = Colors.teal;
-                      bgCol = Colors.teal.shade50;
+                      bgCol = isDark
+                          ? Colors.teal.shade900.withValues(alpha: 0.45)
+                          : Colors.teal.shade50;
                     } else if (isSelected) {
                       borderCol = Colors.redAccent;
-                      bgCol = Colors.red.shade50;
+                      bgCol = isDark
+                          ? Colors.red.shade900.withValues(alpha: 0.4)
+                          : Colors.red.shade50;
                     }
                   }
 
@@ -418,14 +456,16 @@ JSON schema:
                           children: [
                             CircleAvatar(
                               radius: 14,
-                              backgroundColor: const Color(0xFF0F766E)
-                                  .withValues(alpha: 0.1),
+                              backgroundColor: const Color(
+                                0xFF0F766E,
+                              ).withValues(alpha: 0.1),
                               child: Text(
                                 String.fromCharCode(65 + optIdx),
                                 style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                    color: const Color(0xFF0F766E)),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: const Color(0xFF0F766E),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -433,7 +473,9 @@ JSON schema:
                               child: Text(
                                 optText,
                                 style: GoogleFonts.outfit(
-                                    fontSize: 15, fontWeight: FontWeight.w500),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],
@@ -456,7 +498,9 @@ JSON schema:
                   child: Text(
                     "💡 Explanation: ${quizQuestions[currentQuestionIndex]["explanation"]}",
                     style: GoogleFonts.outfit(
-                        fontSize: 13, color: Colors.blue.shade900),
+                      fontSize: 13,
+                      color: Colors.blue.shade900,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -467,7 +511,8 @@ JSON schema:
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0F766E),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     onPressed: _nextQuestion,
                     child: Text(
@@ -475,9 +520,10 @@ JSON schema:
                           ? "Next Question"
                           : "See Results",
                       style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: Colors.white),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -487,19 +533,26 @@ JSON schema:
               Center(
                 child: Column(
                   children: [
-                    const Icon(Icons.emoji_events_rounded,
-                        size: 70, color: Colors.amber),
+                    const Icon(
+                      Icons.emoji_events_rounded,
+                      size: 70,
+                      color: Colors.amber,
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       "Quiz Completed!",
                       style: GoogleFonts.outfit(
-                          fontSize: 26, fontWeight: FontWeight.bold),
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       "You scored $score out of ${quizQuestions.length}",
                       style: GoogleFonts.outfit(
-                          fontSize: 18, color: const Color(0xFF0F766E)),
+                        fontSize: 18,
+                        color: const Color(0xFF0F766E),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     Container(
@@ -516,7 +569,9 @@ JSON schema:
                             : "📖 Adaptive Update: Review weak concepts and retake quiz for full mastery.",
                         textAlign: TextAlign.center,
                         style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold, fontSize: 14),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -524,13 +579,18 @@ JSON schema:
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF0F766E),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 28, vertical: 14),
+                          horizontal: 28,
+                          vertical: 14,
+                        ),
                       ),
                       onPressed: () => setState(() => isQuizActive = false),
-                      child: Text("Take Another Quiz",
-                          style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white)),
+                      child: Text(
+                        "Take Another Quiz",
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ],
                 ),

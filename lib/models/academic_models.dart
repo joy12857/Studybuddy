@@ -90,11 +90,11 @@ class ImprovementCourse {
   });
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'credit': credit,
-        'currentGradePoint': currentGradePoint,
-        'targetGradePoint': targetGradePoint,
-      };
+    'name': name,
+    'credit': credit,
+    'currentGradePoint': currentGradePoint,
+    'targetGradePoint': targetGradePoint,
+  };
 
   factory ImprovementCourse.fromJson(Map<String, dynamic> json) =>
       ImprovementCourse(
@@ -110,7 +110,7 @@ class ResourceItem {
   final String title;
   final String category;
   final String courseCode;
-  final String type; // Video, eBook, Article, Course
+  final String type;
   final String url;
   final String description;
 

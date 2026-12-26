@@ -1,0 +1,462 @@
+001 StudyBuddy
+002 A Cross-Platform AI-Powered Student Academic & Wellness Companion Application
+003 Name
+004 ID
+005 Arnab Chowdhury Joy
+006 0182410012101096
+007 Ananna Rashid
+008 0182410012101100
+009 Afwaza Siddika Shorna
+010 0182410012101135
+011 LEADING UNIVERSITY
+012 B.Sc. Thesis/Project in Computer Science & Engineering
+013 Supervisor at CSE-LU: Austomi Deb
+014 Leading University
+015 Department of Computer Science & Engineering
+016 Ragibnagar, South Surma, Sylhet-3112
+017 BANGLADESH
+018 18’th December 2026
+019 Recommendation Letter from the Project Supervisor
+020 The project entitled "StudyBuddy" submitted by the students
+021 Name
+022 ID
+023 Arnab Chowdhury Joy
+024 0182410012101096
+025 Ananna Rashid
+026 0182410012101100
+027 Afwaza Siddika Shorna
+028 0182410012101135
+029 This is a record of research and software engineering work carried out under my supervision, and I hereby approve that the report be submitted in partial fulfillment of the requirements for the award of their bachelor's degrees.
+030 ____________________________________
+031 Signature of the Supervisor
+032 Austomi Deb
+033 Lecturer
+034 Department of CSE, Leading University
+035 Recommendation Letter from the Head of the Department
+036 The project entitled "StudyBuddy" was submitted by the students,
+037 Name
+038 ID
+039 Arnab Chowdhury Joy
+040 0182410012101096
+041 Ananna Rashid
+042 0182410012101100
+043 Afwaza Siddika Shorna
+044 0182410012101135
+045 Is, hereby, accepted as partial fulfilment of the requirements for the award of their Bachelor's Degree.
+046 Signature of the Head of the Department
+047 ____________________________________
+048 Kazi Md. Jahid Hasan
+049 Associate Professor & Head
+050 Dept. of CSE
+051 Leading University, Sylhet
+052 Certificate of Acceptance of the Project
+053 The project entitled StudyBuddy was submitted by the students-
+054 Name
+055 ID
+056 Arnab Chowdhury Joy
+057 0182410012101096
+058 Ananna Rashid
+059 0182410012101100
+060 Afwaza Siddika Shorna
+061 0182410012101135
+062 On 18’th December 2026
+063 is hereby accepted as the partial fulfillment of the requirements for the award of their bachelor's degrees.
+064 ___________________
+065 Chairman Defense Board
+066 Name:
+067 Designation:
+068 Department of CSE
+069 ___________________
+070 Member 1, Defense Board
+071 Name:
+072 Designation:
+073 Department of CSE
+074 ___________________
+075 Member 2, Defense Board
+076 Name:
+077 Designation:
+078 Department of CSE
+079 Table of Contents
+080 Table of Contents5
+081 List of Tables6
+082 List of Figures7
+083 Abstract8
+084 Acknowledgements9
+085 Dedication10
+086 Chapter 1: Introduction11
+087 1.1 Overview11
+088 1.2 Motivation11
+089 1.3 Objectives and Contributions12
+090 1.4 Organization of the Report12
+091 Chapter 2: Problem Description13
+092 2.1 Problem Statement13
+093 2.2 Goals13
+094 2.3 Purposes13
+095 2.4 Methods14
+096 2.5 Related Work14
+097 Chapter 3: Requirement Specification15
+098 3.1 Functional15
+099 3.2 Nonfunctional16
+100 3.3 UML, ER & DFD Diagrams16
+101 3.3.1 Activity Diagram16
+102 3.3.2 Use Case Diagram17
+103 3.3.3 Class Diagram18
+104 3.3.4 ER & Local Storage Diagram19
+105 3.3.5 DFD Level 0: Context Diagram20
+106 3.3.6 DFD Level 1: Major Processes & Data Stores21
+107 Chapter 4: Accomplishment22
+108 4.1 Preliminaries22
+109 4.1.1 Development Environment and Tools22
+110 4.1.2 Technology Stack22
+111 4.2 How the Work Was Done22
+112 4.2.1 System Architecture22
+113 4.2.2 Hybrid Data Model and Persistence22
+114 4.2.3 Authentication, Regex Validation & Email OTP23
+115 4.2.4 Academic Onboarding & Profile Synchronization23
+116 4.2.5 Course & Grade Manager with Risk Detection23
+117 4.2.6 CGPA What-If Simulator & Aptitude Matching24
+118 4.2.7 Study Planner, Pomodoro Timer & Local Notifications24
+119 4.2.8 AI Course Tutor, Adaptive Quiz & Offline Fallback24
+120 4.2.9 Companion Wellness Modules & Theming24
+121 Chapter 5: Results25
+122 5.1 The Working Application25
+123 5.2 Automated Test & Persistence Verification26
+124 5.3 Summary of Outcomes26
+125 Chapter 6: Conclusion27
+126 6.1 Restrictions27
+127 6.2 Limitations27
+128 6.3 Future Work27
+129 6.4 References28
+130 6.5 Appendix A: Source Code29
+131 6.5.1 Repository Structure (Overview)29
+132 6.5.2 Representative Excerpt: CGPA Simulation Engine (Dart)29
+133 6.6 Appendix B: User's Guide30
+134 6.6.1 Getting Started30
+135 6.6.2 Academic & Focus Workflows30
+136 List of Tables
+137 Table 2.1: Comparison of Existing Student Academic & Wellness Applications14
+138 Table 3.1: Primary Use Cases by Actor16
+139 Table 4.1: Technology Stack22
+140 Table 4.2: Hybrid Data Persistence & Storage Mapping23
+141 Table 5.1: Automated Test Suite Verification Results26
+142 List of Figures
+143 Figure 3.1: Unified Activity Diagram - End-to-End StudyBuddy Workflow16
+144 Figure 3.2: Use Case Diagram17
+145 Figure 3.3: Class Diagram18
+146 Figure 3.4: Entity-Relationship (ER) & Local Storage Diagram19
+147 Figure 3.5: DFD Level 0 - Context Diagram20
+148 Figure 3.6: DFD Level 1 - Major Processes & Data Stores21
+149 Abstract
+150 StudyBuddy is a cross-platform mobile and web application designed to unify academic productivity, CGPA planning, AI-assisted tutoring, and student mental wellness within a single cohesive experience. Built with Flutter and Dart using a Material 3 light-and-dark theme system, the application adapts cleanly to native mobile viewports as well as desktop browsers via a responsive Android phone viewport wrapper. On the academic side, StudyBuddy provides an eight-module Student Helper Hub featuring a Course & Grade Manager with rule-based weak-topic risk detection, a CGPA What-If Simulator with retake planning and topic-aptitude matching, an AI Adaptive Practice Quiz generator, a Focus & Flashcards suite (Pomodoro timer, spaced-repetition flashcards, exam countdowns, and AI notes summarizer), a Study Planner with sprint tracking and skip-to-draft recovery, an AI Course Tutor, a curated Free Resources & Peer Tutors directory, and an Academic Profile with four-step onboarding. Companion wellness modules—including a Mood Tracker with 7-day trend charts, a Stress Self-Assessment Quiz, a Guided Breathing & Meditation Audio Coach, and Counselor Appointment Booking—further support holistic student wellbeing. The backend combines Supabase Authentication (with 6-digit email OTP verification and PKCE password recovery), Supabase PostgreSQL tables (profiles and moods), local SharedPreferences caching for instant offline access, local timezone-aware push notifications, and Groq Cloud LLM integration backed by a deterministic offline AiFallbackEngine.
+151 Index Terms: Flutter, Supabase, Groq AI, CGPA Simulation, Pomodoro, Spaced Repetition, Local Notifications, Student Wellness, Cross-Platform.
+152 Acknowledgements
+153 We would like to thank the Department of Computer Science and Engineering, Leading University, Sylhet 3112, Bangladesh, for supporting this project work.
+154 First and foremost, we express our sincere gratitude to Almighty Allah for granting us strength, patience, and perseverance to complete this project successfully.
+155 We are deeply indebted to our project supervisor for continuous guidance, insightful feedback, and constant encouragement throughout every phase of design, implementation, and testing.
+156 We also extend our heartfelt thanks to the Head of the Department and respected faculty members for providing a supportive academic environment and the resources needed to carry out this work.
+157 Finally, we are grateful to our families and friends for their unwavering support and motivation, without which this endeavor would not have been possible.
+158 Dedication
+159 We dedicate this work to our parents, whose unconditional love, boundless sacrifice, and unwavering encouragement have been the foundation of everything we have achieved.
+160 We also dedicate this work to our respected supervisor and teachers, whose patient guidance and constructive feedback shaped this project into a complete, practical software system.
+161 Finally, we dedicate this to our friends and classmates at the Department of Computer Science and Engineering, Leading University, for their shared struggles, encouragement, and collaboration.
+162 Chapter 1: Introduction
+163 1.1 Overview
+164 StudyBuddy is a cross-platform student academic and wellness companion built with Flutter [1] and Dart [2]. It brings together academic planning, grade analytics, AI-powered tutoring, focus management, and mental health support in one unified interface. Users register with email and password, complete a 6-digit email OTP verification flow via Supabase Authentication [3], and step through a four-stage academic onboarding wizard that captures their department, semester, current and target CGPA, credit progress, and self-assessed strong and weak foundational topics.
+165 From the main Student Helper Hub dashboard, students access eight integrated modules: Course & Grade Manager, CGPA What-If Simulator, AI Adaptive Practice Quiz, Focus & Flashcards (Pomodoro timer, flashcards, exam countdowns, and AI notes), Study Planner, AI Course Tutor, Free Resources & Tutors, and Academic Profile. In addition, the codebase includes four companion wellness screens—Mood Tracker, Stress Quiz, Meditation & Breathing Coach, and Counselor Appointments—providing emotional wellbeing tools alongside academic workflows. Cloud identity and profile synchronization are powered by Supabase, while local SharedPreferences caching ensures instant offline responsiveness. AI features connect to Groq Cloud LLMs (qwen/qwen3.8-27b with llama-3.3-70b-versatile fallback) [4] and seamlessly degrade to a built-in deterministic AiFallbackEngine whenever no API key or internet connection is present.
+166 1.2 Motivation
+167 University students routinely juggle fragmented tools: spreadsheets for tracking grades and estimating CGPA, separate timer apps for Pomodoro sessions, static note apps for exam dates, generic chatbots for concept explanations, and disconnected wellness trackers for stress and sleep. Because these tools do not share context, a student's weak foundational topics never inform their CGPA retake plan, missed study sprints are either lost or falsely marked complete, and exam countdowns rarely trigger timely reminders.
+168 StudyBuddy was motivated by the need for a single, dependable student companion that connects academic data across modules while remaining resilient offline. By syncing profile baselines from Supabase into local storage, linking exam entries directly to the Course Manager, scheduling multi-stage local push notifications, and providing an intelligent offline AI fallback engine, StudyBuddy reduces cognitive overload and supports both academic performance and mental wellbeing.
+169 1.3 Objectives and Contributions
+170 The principal objectives of the project are:
+171 •  To implement secure, regex-validated user authentication with 6-digit email OTP verification, PKCE password recovery, and profile synchronization via Supabase.
+172 •  To build a Course & Grade Manager and CGPA What-If Simulator that compute credit-weighted GPAs, flag weak-topic risks, and evaluate retake feasibility against strong/weak academic basics.
+173 •  To deliver an integrated Focus & Study Planner workflow supporting customizable Pomodoro timers, skip-to-draft sprint recovery, spaced-repetition flashcards, and exam countdowns with scheduled local push notifications.
+174 •  To integrate Groq Cloud AI for conversational tutoring, structured study action plans, notes summarization, and 4-question JSON practice quizzes, backed by an offline AiFallbackEngine.
+175 •  To provide a responsive Material 3 interface supporting both light and dark modes across mobile and desktop/web viewports via AndroidPhoneViewportWrapper.
+176 1.4 Organization of the Report
+177 The remainder of this report is organized as follows. Chapter 2 (Problem Description) defines the problem statement, project goals, purposes, development methodology, and related work. Chapter 3 (Requirement Specification) details functional and nonfunctional requirements alongside UML, ER, and DFD models. Chapter 4 (Accomplishment) explains the development environment, technology stack, system architecture, and module implementations. Chapter 5 (Results) showcases the working application screens and automated test verification. Chapter 6 (Conclusion) summarizes outcomes, restrictions, limitations, future work, references, and appendices.
+178 Chapter 2: Problem Description
+179 2.1 Problem Statement
+180 Students face three interconnected challenges in managing university life. First, academic planning is disconnected: students track course grades in one place, manually calculate hypothetical CGPA gains elsewhere, and have no automated way to correlate weak foundational subjects (such as Statistics or OOP) with upcoming retake difficulty. Second, study execution lacks accurate time accounting and timely alerts: many timer apps discard partial progress when a session is interrupted, and exam dates stored in calendars do not automatically sync with course lists or trigger staged reminders (7 days, 1 day, and 1 hour prior). Third, AI study assistants often fail completely when an API key is missing, rate-limited, or offline, leaving students without structured study strategies, quizzes, or stress-coping guidance when they need them most.
+181 2.2 Goals
+182 •  Unify course grade tracking, CGPA simulation, study planning, Pomodoro focus [18], exam countdowns, peer tutor booking, and AI tutoring in one mobile/web app [1].
+183 •  Enforce strong authentication hygiene using RFC-compliant email regex, 5-criteria password validation, and 6-digit email OTP verification.
+184 •  Preserve partial study effort accurately through a Skip-to-Draft mechanism that logs only elapsed seconds.
+185 •  Provide automatic local push notifications for exam countdowns, Pomodoro completion, and scheduled study tasks.
+186 •  Guarantee uninterrupted AI assistance via Groq Cloud integration with seamless fallback to AiFallbackEngine.
+187 2.3 Purposes
+188 The purpose of StudyBuddy is to give students a structured, low-friction daily workspace that bridges long-term academic goals (target CGPA, credit completion) with day-to-day execution (study sprints, flashcard review, and stress regulation). By combining cloud persistence with local caching and offline fallback intelligence, the app remains reliable on campus, at home, or in low-connectivity environments.
+189 2.4 Methods
+190 The project followed an iterative, modular development methodology. Each screen and service was built and refined incrementally using Flutter and Dart. Shared data models (Course, ImprovementCourse, Flashcard, ResourceItem) were separated into lib/models/, backend and AI integrations into lib/services/, theme state into lib/providers/, and validation rules into lib/utils/. Automated unit and widget tests under test/ were used to verify email/password regex rules, Study Planner skip-to-draft accounting, customizable Pomodoro timers, exam countdown UI, and responsive viewport wrapping.
+191 2.5 Related Work
+192 Several popular applications address individual aspects of student productivity. Notion [5] provides flexible note-taking and databases but lacks built-in CGPA what-if simulation, Pomodoro draft recovery, or academic wellness modules. Forest [6] encourages focus through gamified Pomodoro timers [18] but does not integrate course grade tracking, exam countdown alerts, or AI tutoring. StudyBuddy bridges these gaps by combining academic analytics, focus execution, free learning resources, peer tutor booking, and student wellness in one cross-platform application [1], [2], [9].
+193 Feature
+194 Notion
+195 Forest
+196 StudyBuddy
+197 Course & Grade Tracking
+198 Manual
+199 No
+200 Yes
+201 CGPA What-If & Retake Simulator
+202 Manual Formula
+203 No
+204 Yes (with Aptitude Match)
+205 Pomodoro & Sprint Draft Recovery
+206 No
+207 Timer Only
+208 Yes (Skip-to-Draft)
+209 Exam Countdown + Push Alerts
+210 Basic Reminder
+211 No
+212 Yes (7d, 1d, 1h, Start)
+213 AI Tutor & JSON Quiz + Fallback
+214 Paid Add-on
+215 No
+216 Yes (Groq + Offline)
+217 Student Wellness Modules
+218 No
+219 No
+220 Yes (Stress, Free Resource & Expert Appointment)
+221 Table 2.1: Comparison of Existing Student Academic & Wellness Applications
+222 Chapter 3: Requirement Specification
+223 3.1 Functional
+224 The core functional operations of StudyBuddy are grouped by actor and subsystem:
+225 Student (Authentication & Profile):
+226 •  Register with full name, email, department, and strong password; verify account via 6-digit email OTP; sign in, reset password via recovery link/OTP, or permanently delete account.
+227 •  Complete 4-step academic onboarding (department/semester, CGPA/credits, strong basics, weak basics) and edit profile or academic goals anytime.
+228 Student (Academic Planning & Focus):
+229 •  Add, edit, and delete courses with credits, letter grades, semester, and weak topics; view bar-chart GPA analytics and automatic weak-course risk alerts.
+230 •  Simulate target CGPA with retake/improvement courses, net point gain, required remaining GPA, and keyword-based aptitude predictions.
+231 •  Create study tasks with durations and optional reminders; run Pomodoro sprints with Skip-to-Draft recovery (recording only spent seconds); manage customizable Pomodoro presets (15m-60m or custom 1-180m), flashcards, exam countdowns (auto-synced to Course Manager), and AI note summaries.
+232 Student (AI Tutoring, Resources & Wellness):
+233 •  Chat with the AI Course Tutor, select subject/topic/challenge chips for tailored study plans, manage a custom Groq API key, and generate 4-question adaptive multiple-choice quizzes.
+234 •  Browse categorized free learning resources and peer tutors; log moods with 7-day trend charts; take a 7-question stress quiz; use the 4-4-6 breathing coach and ambient audio player; book counselor appointments.
+235 Cross-Cutting:
+236 •  Toggle Light/Dark (Night Mode) theme persisted via ThemeProvider; receive timezone-aware local push notifications.
+237 Actor / Service
+238 Primary Use Cases
+239 Student
+240 Register/Login/OTP, Onboarding & Profile, Manage Courses, Simulate CGPA, Plan Study Sprints, Pomodoro/Flashcards/Exams, AI Tutor & Quiz, Wellness Modules
+241 Supabase Cloud
+242 Authenticate Users, Send Signup/Recovery OTPs, Store & Sync 'profiles' and 'moods' Tables
+243 Groq Cloud AI / Fallback
+244 Generate Conversational Tutoring, Study Strategies, Note Summaries, and 4-Question JSON Quizzes
+245 NotificationService
+246 Schedule & Cancel Exam Countdown (7d/1d/1h/start), Pomodoro Completion, and Study Task Alerts
+247 Table 3.1: Primary Use Cases by Actor
+248 3.2 Nonfunctional
+249 •  Security & Input Hygiene: Email and password inputs are validated against RFC-5322-style regex and 5-rule strength criteria (8+ chars, uppercase, lowercase, digit, special char). Groq API keys are stored locally in SharedPreferences rather than hardcoded.
+250 •  Offline Resilience & Availability: ProfileSyncService caches Supabase profile fields locally; Courses, Exams, Study Tasks, and Appointments persist in SharedPreferences; AiFallbackEngine ensures AI features work without network or API keys.
+251 •  Portability & Responsiveness: A single Flutter codebase targets Android, iOS, Web, Windows, Linux, and macOS. On wide desktop/web screens (>500 px), AndroidPhoneViewportWrapper frames the app at 412x892 px.
+252 •  Usability & Aesthetics: Material 3 design with Outfit typography (google_fonts), Deep Teal (#0F766E) / Neon Teal (#14B8A6) palettes, and micro-animations (PressableScale, FadeInSlide, PulsingGlow).
+253 •  Maintainability: Clean separation across lib/models/, lib/providers/, lib/screens/, lib/services/, lib/utils/, and lib/widgets/, backed by automated unit and widget tests.
+254 3.3 UML, ER & DFD Diagrams
+255 3.3.1 Activity Diagram
+256 Figure 3.1 illustrates the unified end-to-end operational workflow of StudyBuddy in a single diagram: user registration/login with 6-digit email OTP verification [3], 4-step academic onboarding, the Student Helper Hub, and parallel workflows across Course & CGPA Simulation, Study Planner & Focus/Exams [18], AI Course Tutor & Adaptive Quiz [4], and Resources, Tutor Booking & Wellness.
+257 Figure 3.1: Unified Activity Diagram — End-to-End StudyBuddy Workflow
+258 3.3.2 Use Case Diagram
+259 Figure 3.2 defines the system boundary of StudyBuddy and maps every explicit connection between the Student, Supabase Cloud [3], Groq AI API [4], and Local Storage & OS Notifications [7], [11], including <<include>> and <<extend>> relationships.
+260 Figure 3.2: Use Case Diagram
+261 3.3.3 Class Diagram
+262 Figure 3.3 presents the primary domain models (Course, ImprovementCourse, ResourceItem), state provider (ThemeProvider [10]), and service classes (AuthService [3], ProfileSyncService [3], [11], OpenAIService [4], [14], AiFallbackEngine, NotificationService [7]) with explicit UML relationships and multiplicities.
+263 Figure 3.3: Class Diagram
+264 3.3.4 ER & Local Storage Diagram
+265 Figure 3.4 illustrates the hybrid data architecture connecting Supabase cloud tables (auth.users, profiles, moods) [3] with user-scoped local SharedPreferences stores (courses, study_tasks, exams & ai_notes, booked_tutor_sessions, and app_prefs) [11] via explicit 1:1 and 1:M relationships.
+266 Figure 3.4: Entity-Relationship (ER) & Local Storage Diagram
+267 3.3.5 DFD Level 0: Context Diagram
+268 Figure 3.5 shows StudyBuddy (Process 0.0) as a single central system exchanging labeled bidirectional data flows with four external entities: Student, Supabase Cloud [3], Groq AI API [4], and the OS Notification Engine [7].
+269 Figure 3.5: DFD Level 0 - Context Diagram
+270 DFD Level 0 Flow Breakdown: (1) Student -> System submits credentials, courses, study tasks, AI prompts, and tutor slot bookings, and System -> Student returns GPA/CGPA analytics, 4-question AI quizzes, available/booked tutor slots, and alerts; (2) System <-> Supabase Cloud [3] exchanges authentication/OTP payloads, synced academic profiles, and mood logs for JWT sessions; (3) System <-> Groq AI API [4] transmits topic prompts and notes text and receives JSON quiz arrays and tutor replies; (4) System <-> OS Notification Engine [7] registers exam/Pomodoro triggers and delivers scheduled local push notifications.
+271 3.3.6 DFD Level 1: Major Processes & Data Stores
+272 Figure 3.6 decomposes StudyBuddy into five major processes—explicitly including Process 1.0 (Login, Registration, Email OTP & Onboarding) [3], [16], [17]—operating across five logical data stores (D1–D5) with every connection labeled by direction and data-flow name.
+273 Figure 3.6: DFD Level 1 - Major Processes & Data Stores
+274 Chapter 4: Accomplishment
+275 4.1 Preliminaries
+276 4.1.1 Development Environment and Tools
+277 StudyBuddy was developed using the Flutter SDK [1] (Dart 3.11.0 [2]) in Visual Studio Code with Git for version control. Backend authentication and cloud synchronization rely on Supabase [3], while live AI tutoring and adaptive quiz generation use GroqCloud [4] over HTTPS [14]. Local persistence uses SharedPreferences [11], state management uses Provider [10], UI styling uses Material 3 [9] and Google Fonts [12], meditation audio uses audioplayers [13], and scheduled alerts use flutter_local_notifications [7] with timezone support [15].
+278 4.1.2 Technology Stack
+279 Layer
+280 Package / Technology
+281 Role in StudyBuddy
+282 Framework
+283 Flutter / Dart (^3.11.0)
+284 Cross-platform UI (Android, iOS, Web, Desktop)
+285 Backend & Auth
+286 supabase_flutter (^2.9.1)
+287 Email/OTP Auth, PKCE reset, profiles & moods DB
+288 State Management
+289 provider (^6.1.5)
+290 ThemeProvider light/dark mode state
+291 AI & Networking
+292 http (^1.5.0) + Groq API
+293 LLM completions (qwen3.8-27b / llama-3.3-70b)
+294 Local Persistence
+295 shared_preferences (^2.5.3)
+296 Offline cache for courses, tasks, exams, goals, keys
+297 Charts & UI
+298 fl_chart, google_fonts, font_awesome_flutter
+299 Grade/mood charts, Outfit font, vector icons
+300 Notifications
+301 flutter_local_notifications, timezone
+302 Exam countdown, Pomodoro, and task reminders
+303 Media & Links
+304 audioplayers (^6.5.1), url_launcher
+305 Meditation ambient tracks and external resources
+306 Table 4.1: Technology Stack
+307 4.2 How the Work Was Done
+308 4.2.1 System Architecture
+309 The application follows a layered architecture. The presentation layer (lib/screens/ and lib/widgets/) renders Material 3 screens wrapped in AndroidPhoneViewportWrapper in main.dart. The state layer (lib/providers/theme_provider.dart) manages theme persistence. The service layer (lib/services/) encapsulates authentication, profile syncing, notifications, and AI communication, while lib/models/ and lib/utils/ provide strongly typed data serialization and regex validation.
+310 4.2.2 Hybrid Data Model and Persistence
+311 To balance cloud synchronization with zero-latency offline usability, StudyBuddy uses a hybrid storage strategy. Identity and academic baselines sync between Supabase (profiles and moods) and local SharedPreferences via ProfileSyncService. High-frequency academic workspaces (courses, retake plans, exams, study tasks, and counselor bookings) are serialized as JSON in SharedPreferences.
+312 Store / Table
+313 Storage Medium
+314 Primary Contents
+315 profiles
+316 Supabase + Local Cache
+317 full_name, department, semester, CGPA, credits, strong/weak basics, goals
+318 moods
+319 Supabase + Local Fallback
+320 user_id, mood emoji/label, note, created_at
+321 saved_student_courses
+322 SharedPreferences (JSON)
+323 List of Course objects (code, title, credits, grade, weakTopics)
+324 saved_exam_courses
+325 SharedPreferences (JSON)
+326 Exam syncId, courseId, course name, targetGpa, date
+327 study_tasks
+328 SharedPreferences (JSON)
+329 Task id, title, subject, durationMinutes, studiedSeconds, isDraft, isCompleted
+330 sim_* & booked_appointments
+331 SharedPreferences
+332 CGPA simulator inputs/retake courses and counselor session bookings
+333 Table 4.2: Hybrid Data Persistence & Storage Mapping
+334 4.2.3 Authentication, Regex Validation & Email OTP
+335 AuthValidators (lib/utils/validators.dart) enforces RFC-5322 email matching [16] and a five-part password policy (minimum 8 characters, uppercase, lowercase, digit, and special character). AuthService (lib/services/auth_service.dart) integrates Supabase Auth [3] for registration, 6-digit email OTP verification, sign-in, and PKCE password recovery [17].
+336 4.2.4 Academic Onboarding & Profile Synchronization
+337 AcademicOnboardingScreen guides new users through four steps: (1) Department & Semester, (2) CGPA & Credit Progress, (3) Strong Basics selection, and (4) Weak Basics selection. Upon completion, data is persisted locally—pre-populating the CGPA Simulator—and upserted to the Supabase profiles table. ProfileScreen allows editing all fields and managing custom academic goals.
+338 4.2.5 Course & Grade Manager with Risk Detection
+339 CourseManagerScreen tracks semester courses using a 4.00 grading scale (A+ = 4.00 down to F = 0.00), renders a live fl_chart GPA bar chart [8], and flags at-risk courses when grades fall below C or weak topics are recorded.
+340 4.2.6 CGPA What-If Simulator & Aptitude Matching
+341 CgpaSimulatorScreen calculates earned points, net point gain from planned ImprovementCourse retakes, simulated CGPA (clamped to 4.00), remaining credits, and required GPA across remaining credits. Its keyword-matching aptitude engine cross-references each retake course title against the student's strong_basics and weak_basics to classify feasibility (High Probability, Moderate, or Requires Extra Effort).
+342 4.2.7 Study Planner, Pomodoro Timer & Local Notifications
+343 StudyPlannerScreen separates active, draft, and completed tasks. Running a task's PomodoroTimerDialog schedules a study sprint notification; tapping 'Skip to Draft' records only _spentSeconds and moves the task to Draft Tasks for later resumption. FocusFlashcardsScreen adds four tabs: a customizable Pomodoro timer (15m/25m/45m/60m presets or 1-180m slider), spaced-repetition flashcards, an Exam Countdown tab that auto-syncs to CourseManager and schedules 4 staged reminders (7d, 1d, 1h before, and exam start) via NotificationService, and an AI Notes summarizer.
+344 4.2.8 AI Course Tutor, Adaptive Quiz & Offline Fallback
+345 OpenAIService [4], [14] sends conversation history and topic prompts to Groq's OpenAI-compatible endpoint using qwen/qwen3.8-27b (with automatic fallback to openai/gpt-oss-120b) for conversational tutoring, structured study plans, note summaries, and 4-question topic-based adaptive quizzes. When offline or unconfigured, AiFallbackEngine generates deterministic topic-aware responses and quizzes locally.
+346 4.2.9 Companion Wellness Modules & Theming
+347 StudyBuddy also includes MoodTrackerScreen (6 mood states with 7-day FlChart line graph), StressQuizScreen (7-item assessment scoring 0-21 into Low, Moderate, or High stress), MeditationScreen (animated 4-4-6 breathing coach and AudioPlayer ambient tracks), and AppointmentScreen (counselor booking persisted locally). ThemeProvider supports Light, Dark, and System themes using Deep Teal (#0F766E) and Neon Teal (#14B8A6) palettes.
+348 Chapter 5: Results
+349 5.1 The Working Application
+350 The resulting software is a complete cross-platform Flutter application. Screenshots 1 through 8 demonstrate the primary user interfaces across authentication, the Student Helper Hub dashboard, academic analytics, focus/planning tools, and AI-powered tutoring and quizzing.
+351 Screenshot 1: Login & Regex Validation
+352 Screenshot 2: Student Helper Hub
+353 Screenshot 3: Course & Grade Manager
+354 Screenshot 4: CGPA What-If Simulator
+355 Screenshot 5: Pomodoro Focus Timer
+356 Screenshot 6: Study Planner & Drafts
+357 Screenshot 7: AI Course Tutor
+358 Screenshot 8: AI Adaptive Quiz
+359 5.2 Automated Test & Persistence Verification
+360 To verify correctness across core business logic and UI components, the Flutter automated test suite under test/ was executed via flutter test --no-pub. Table 5.1 summarizes the observed test results.
+361 Test File
+362 Scope Verified
+363 Observed Result
+364 test/validators_test.dart
+365 Email regex & 5-rule password strength validation (8 unit tests)
+366 All 8 Passed
+367 test/study_focus_exam_test.dart
+368 StudyPlanner Skip-to-Draft time accounting, Exam Countdown UI, custom Pomodoro dialog, AndroidPhoneViewportWrapper (5 widget tests)
+369 All 5 Passed
+370 test/widget_test.dart
+371 MyApp initialization smoke test
+372 1 Failed (missing ThemeProvider wrapper in test harness; works in main.dart)
+373 Table 5.1: Automated Test Suite Verification Results
+374 5.3 Summary of Outcomes
+375 StudyBuddy successfully integrates eight core academic modules and four companion wellness modules into a unified Flutter application. Hybrid Supabase + SharedPreferences persistence guarantees fast local access, while the AiFallbackEngine ensures uninterrupted study support even without cloud AI access. All 13 unit and feature widget tests in validators_test.dart and study_focus_exam_test.dart passed.
+376 Chapter 6: Conclusion
+377 StudyBuddy demonstrates how academic analytics, daily study execution, AI tutoring, and student wellness can be unified within a single cross-platform Flutter application. By pairing Supabase Authentication and cloud tables with local SharedPreferences caching, timezone-aware local notifications, and a deterministic offline AI fallback engine, the system delivers a dependable experience across mobile and desktop web viewports.
+378 6.1 Restrictions
+379 •  Cloud synchronization is limited to user authentication, profiles, and moods; courses, study tasks, and exam schedules are stored locally on the device.
+380 •  Live LLM responses require an active internet connection and a user-supplied Groq API key; otherwise, the built-in AiFallbackEngine is used.
+381 •  Scheduled local push notifications operate on native mobile/desktop platforms and are skipped on Web builds (kIsWeb).
+382 6.2 Limitations
+383 •  Four wellness screens (Mood Tracker, Stress Quiz, Meditation, and Counselor Appointments) exist in lib/screens/ but are not currently linked from the HomeScreen grid or drawer.
+384 •  Peer tutors in ResourcesTutorScreen and counselors in AppointmentScreen use curated static lists rather than a live booking backend.
+385 •  The smoke test in test/widget_test.dart needs to wrap MyApp in ChangeNotifierProvider<ThemeProvider> to match main.dart.
+386 6.3 Future Work
+387 •  Migrate courses, study tasks, exams, AI notes, and booked tutor sessions to Supabase tables with Row-Level Security for multi-device cloud sync [3].
+388 •  Expose the four wellness modules (Mood Tracker, Stress Quiz, Meditation, Counselor Appointments) in a dedicated Wellness tab on HomeScreen.
+389 •  Add PDF/CSV transcript export for the Course & Grade Manager and CGPA Simulator.
+390 •  Fix test/widget_test.dart provider wrapping and expand integration test coverage.
+391 6.4 References
+392 [1] Google, "Flutter: Build apps for any screen," Flutter Documentation. [Online]. Available: https://flutter.dev
+393 [2] Google, "Dart programming language," Dart Documentation. [Online]. Available: https://dart.dev
+394 [3] Supabase, "Supabase Flutter Client & Auth Documentation," Supabase. [Online]. Available: https://supabase.com/docs
+395 [4] Groq Inc., "GroqCloud OpenAI-Compatible Chat Completions API," Groq Documentation. [Online]. Available: https://console.groq.com/docs
+396 [5] Notion Labs, "Notion: Connected Workspace," Notion. [Online]. Available: https://www.notion.so
+397 [6] Seekrtech, "Forest: Stay Focused, Be Present," Forest App. [Online]. Available: https://www.forestapp.cc
+398 [7] M. Dexter, "flutter_local_notifications: Cross-platform local notifications plugin," pub.dev. [Online]. Available: https://pub.dev/packages/flutter_local_notifications
+399 [8] ImaNNeo, "fl_chart: A powerful Flutter chart library," pub.dev. [Online]. Available: https://pub.dev/packages/fl_chart
+400 [9] Google, "Material Design 3 Guidelines," Material Design. [Online]. Available: https://m3.material.io
+401 [10] R. Rousselet, "provider: A wrapper around InheritedWidget for state management," pub.dev. [Online]. Available: https://pub.dev/packages/provider
+402 [11] Flutter Team, "shared_preferences: Persistent store for simple key-value data," pub.dev. [Online]. Available: https://pub.dev/packages/shared_preferences
+403 [12] Material Foundation, "google_fonts: A Flutter package to use fonts from fonts.google.com," pub.dev. [Online]. Available: https://pub.dev/packages/google_fonts
+404 [13] Luan Nico, "audioplayers: A Flutter plugin to play multiple audio files," pub.dev. [Online]. Available: https://pub.dev/packages/audioplayers
+405 [14] Dart Team, "http: A composable, Future-based library for making HTTP requests," pub.dev. [Online]. Available: https://pub.dev/packages/http
+406 [15] S. Bischof, "timezone & flutter_timezone: Timezone database and local timezone lookup," pub.dev. [Online]. Available: https://pub.dev/packages/timezone
+407 [16] P. Resnick, "Internet Message Format (RFC 5322)," IETF, Oct. 2008. [Online]. Available: https://datatracker.ietf.org/doc/html/rfc5322
+408 [17] N. Sakimura, J. Bradley, and N. Agarwal, "Proof Key for Code Exchange by OAuth Public Clients (RFC 7636)," IETF, Sep. 2015. [Online]. Available: https://datatracker.ietf.org/doc/html/rfc7636
+409 [18] F. Cirillo, "The Pomodoro Technique: The Acclaimed Time-Management System," Cirillo Company. [Online]. Available: https://francescocirillo.com/products/the-pomodoro-technique
+410 6.5 Appendix A: Source Code
+411 The StudyBuddy source code is maintained in a Git repository organized by responsibility under lib/ and test/.
+412 6.5.1 Repository Structure (Overview)
+413 StudyBuddy/
+414 ├── lib/
+415 │   ├── config/          supabase_config.dart
+416 │   ├── models/          academic_models.dart (Course, ImprovementCourse, Flashcard, ResourceItem)
+417 │   ├── providers/       theme_provider.dart (Light/Dark Material 3 themes)
+418 │   ├── screens/         18 screens (Auth, Onboarding, Home, Courses, CGPA, Quiz, Focus, Planner, AI, Wellness)
+419 │   ├── services/        auth_service.dart, profile_sync_service.dart, notification_service.dart,
+420 │   │                    openai_service.dart, ai_fallback_engine.dart, supabase_service.dart
+421 │   ├── utils/           validators.dart (AuthValidators email & password regex)
+422 │   ├── widgets/         auth_requirements_segment.dart, interactive_animations.dart
+423 │   └── main.dart        App entry point, AuthGate, AndroidPhoneViewportWrapper
+424 ├── test/                validators_test.dart, study_focus_exam_test.dart, widget_test.dart
+425 ├── assets/              App launcher icons
+426 └── pubspec.yaml         Dependencies & SDK configuration
+427 6.5.2 Representative Excerpt: CGPA Simulation Engine (Dart)
+428 Map<String, dynamic> _calculateSimulation() {
+429   final double totalProgCredits = double.tryParse(totalCreditController.text) ?? 0.0;
+430   final double completedCredits = double.tryParse(completedCreditController.text) ?? 0.0;
+431   final double prevCgpa = double.tryParse(previousCgpaController.text) ?? 0.0;
+432   final double targetCgpa = double.tryParse(targetCgpaController.text) ?? 0.0;
+433   final double earnedPointsSoFar = completedCredits * prevCgpa;
+434   double netPointGain = 0.0;
+435   for (var course in improvementCourses) {
+436     double delta = course.targetGradePoint - course.currentGradePoint;
+437     if (delta > 0) netPointGain += delta * course.credit;
+438   }
+439   final double newEarnedPoints = earnedPointsSoFar + netPointGain;
+440   final double simulatedCurrentCgpa = completedCredits > 0
+441       ? (newEarnedPoints / completedCredits).clamp(0.0, 4.0) : prevCgpa;
+442   final double remainingCredits = (totalProgCredits - completedCredits).clamp(0.0, totalProgCredits);
+443   final double requiredRemainingGpa = remainingCredits > 0
+444       ? ((targetCgpa * totalProgCredits) - newEarnedPoints) / remainingCredits : 0.0;
+445   return {
+446     'simulatedCgpa': simulatedCurrentCgpa,
+447     'netPointGain': netPointGain,
+448     'remainingCredits': remainingCredits,
+449     'requiredRemainingGpa': requiredRemainingGpa,
+450     'isTargetAchievable': requiredRemainingGpa <= 4.00,
+451   };
+452 }
+453 6.6 Appendix B: User's Guide
+454 6.6.1 Getting Started
+455 1.  Register: Open StudyBuddy, tap Create Account, and enter your full name, email, department, and a password meeting all 5 strength requirements.
+456 2.  Verify OTP: Enter the 6-digit verification code sent to your email address.
+457 3.  Onboard: Complete the 4-step Academic Onboarding wizard (semester, CGPA, credits, strong and weak basics).
+458 6.6.2 Academic & Focus Workflows
+459 1.  Track Courses: Open Course & Grade Manager to add courses, letter grades, and weak topics; review the GPA bar chart and risk alerts.
+460 2.  Simulate CGPA: Open CGPA Simulator to add retake/improvement courses and inspect the simulated CGPA boost and aptitude prediction.
+461 3.  Plan & Focus: Use Study Planner to create tasks and run Pomodoro sprints [18] (use Skip to Draft to pause and save partial seconds). Use Focus, Exams & AI Notes for custom Pomodoro timers, exam countdowns with push alerts [7], and AI note summaries [4].
+462 4.  AI Tutor & Quiz: Open AI Course Tutor for chat or structured study plans (tap the key icon to add a Groq API key, or use the built-in offline assistant). Open AI Adaptive Quiz to test yourself with 4-question quizzes.

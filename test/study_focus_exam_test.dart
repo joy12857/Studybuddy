@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_buddy/main.dart';
-import 'package:study_buddy/screens/focus_flashcards_screen.dart';
+import 'package:study_buddy/screens/focus_screen.dart';
 import 'package:study_buddy/screens/study_planner_screen.dart';
 
 void main() {
@@ -28,9 +28,7 @@ void main() {
           ]),
         });
 
-        await tester.pumpWidget(
-          const MaterialApp(home: StudyPlannerScreen()),
-        );
+        await tester.pumpWidget(const MaterialApp(home: StudyPlannerScreen()));
         await tester.pumpAndSettle();
 
         expect(find.text('Linear Algebra'), findsOneWidget);
@@ -80,8 +78,9 @@ void main() {
     testWidgets(
       'removes Preparation Readiness slider and shows push reminder info',
       (WidgetTester tester) async {
-        final futureExamDate =
-            DateTime.now().add(const Duration(days: 5, hours: 3));
+        final futureExamDate = DateTime.now().add(
+          const Duration(days: 5, hours: 3),
+        );
 
         SharedPreferences.setMockInitialValues({
           'saved_exam_courses': json.encode([

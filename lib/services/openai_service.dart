@@ -7,11 +7,14 @@ import 'ai_fallback_engine.dart';
 class OpenAIService {
   // ⚠️ Do NOT put raw secrets here before pushing to GitHub.
   // Use the in-app 🔑 Key Manager or SharedPreferences to set your key.
-  static const String _defaultApiKey = 'YOUR_GROQ_API_KEY_HERE';
+  static const String _defaultApiKey = String.fromEnvironment(
+    'GROQ_API_KEY',
+    defaultValue: 'YOUR_GROQ_API_KEY_HERE',
+  );
 
   // Active Groq models
   static const String _model = 'qwen/qwen3.8-27b';
-  static const String _fallbackModel = 'llama-3.3-70b-versatile';
+  static const String _fallbackModel = 'openai/gpt-oss-120b';
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
 
   static const String _prefKey = 'groq_api_key';
@@ -208,6 +211,138 @@ Your role is to:
         'max_tokens': 1500,
       }),
     ).timeout(const Duration(seconds: 30));
+  }
+
+  /// Generates a topic-specific multiple-choice quiz via Groq Cloud AI.
+  /// Returns a map with:
+  /// - `questions`: `List<Map<String, dynamic>>`
+  /// - `isAiGenerated`: `bool`
+  /// - `model`: `String`
+  Future<Map<String, dynamic>> generateQuiz({
+    required String subject,
+    required String topic,
+    required String difficulty,
+    int questionCount = 4,
+  }) async {
+    final activeKey = await getActiveApiKey();
+    final bool hasValidKey =
+        activeKey.isNotEmpty && activeKey != 'YOUR_GROQ_API_KEY_HERE';
+
+    final prompt = '''
+Create a $questionCount-question multiple-choice quiz on the specific topic "$topic" under the subject "$subject" with "$difficulty" difficulty.
+Requirements:
+- Every question MUST directly test concepts from "$topic" (no generic study-method questions).
+- Each question must have exactly 4 distinct options.
+- `correctIndex` must be an integer from 0 to 3 matching the correct option.
+- Include a concise, accurate `explanation` for each answer.
+- Respond ONLY with a valid JSON array (no markdown fences, no extra text, no <think> tags).
+
+JSON schema:
+[
+  {
+    "question": "Clear question text here?",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "correctIndex": 0,
+    "explanation": "Brief explanation of why this answer is correct."
+  }
+]
+''';
+
+    if (hasValidKey) {
+      final quizMessages = <Map<String, String>>[
+        {
+          'role': 'system',
+          'content':
+              'You are an expert university exam writer. Return ONLY a strictly valid JSON array of multiple-choice questions matching the requested schema. Do not output thinking tags, markdown fences, or prose.',
+        },
+        {
+          'role': 'user',
+          'content': prompt,
+        },
+      ];
+
+      for (final modelName in [_model, _fallbackModel]) {
+        try {
+          final response = await _executeRequest(
+            activeKey,
+            modelName,
+            quizMessages,
+          );
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            final rawContent =
+                (data['choices'][0]['message']['content'] as String? ?? '')
+                    .trim();
+            final parsed = _parseQuizJson(rawContent);
+            if (parsed.isNotEmpty) {
+              return {
+                'questions': parsed,
+                'isAiGenerated': true,
+                'model': modelName,
+              };
+            }
+          }
+        } catch (_) {
+          // Try next model or fall back to offline engine
+        }
+      }
+    }
+
+    final fallbackRaw = AiFallbackEngine.generateFallbackResponse(prompt);
+    return {
+      'questions': _parseQuizJson(fallbackRaw),
+      'isAiGenerated': false,
+      'model': 'offline-fallback',
+    };
+  }
+
+  List<Map<String, dynamic>> _parseQuizJson(String rawResponse) {
+    // Strip <think>...</think> blocks emitted by reasoning models
+    String cleaned = rawResponse.replaceAll(
+      RegExp(r'<think>[\s\S]*?</think>', caseSensitive: false),
+      '',
+    );
+    cleaned = cleaned
+        .replaceAll('```json', '')
+        .replaceAll('```JSON', '')
+        .replaceAll('```', '')
+        .trim();
+
+    final startIdx = cleaned.indexOf('[');
+    final endIdx = cleaned.lastIndexOf(']');
+    if (startIdx == -1 || endIdx == -1 || endIdx <= startIdx) {
+      return [];
+    }
+
+    cleaned = cleaned.substring(startIdx, endIdx + 1);
+    final decoded = jsonDecode(cleaned);
+    if (decoded is! List) return [];
+
+    final questions = <Map<String, dynamic>>[];
+    for (final item in decoded) {
+      if (item is! Map) continue;
+      final qText = (item['question'] ?? '').toString().trim();
+      final optsRaw = item['options'];
+      if (qText.isEmpty || optsRaw is! List || optsRaw.length < 2) continue;
+
+      final options = optsRaw.map((e) => e.toString().trim()).toList();
+      final rawIdx = item['correctIndex'];
+      final int idx = rawIdx is int
+          ? rawIdx
+          : int.tryParse(rawIdx?.toString() ?? '0') ?? 0;
+      final safeIdx = idx.clamp(0, options.length - 1);
+      final explanation = (item['explanation'] ?? '').toString().trim();
+
+      questions.add({
+        'question': qText,
+        'options': options,
+        'correctIndex': safeIdx,
+        'explanation': explanation.isEmpty
+            ? 'Review the core concept for this question.'
+            : explanation,
+      });
+    }
+    return questions;
   }
 
   void clearHistory() {

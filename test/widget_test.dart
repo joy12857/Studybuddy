@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:study_buddy/main.dart';
+import 'package:study_buddy/providers/theme_provider.dart';
 
 void main() {
   setUpAll(() async {
@@ -18,7 +20,12 @@ void main() {
 
   testWidgets('App initialization test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ThemeProvider(),
+        child: const MyApp(),
+      ),
+    );
 
     // Verify that the MaterialApp is present.
     expect(find.byType(MaterialApp), findsOneWidget);

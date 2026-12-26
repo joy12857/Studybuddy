@@ -11,7 +11,7 @@ import 'ai_quiz_screen.dart';
 import 'chatbot_screen.dart';
 import 'cgpa_simulator_screen.dart';
 import 'course_manager_screen.dart';
-import 'focus_flashcards_screen.dart';
+import 'focus_screen.dart';
 import 'login_screen.dart';
 import 'profile_screen.dart';
 import 'resources_tutor_screen.dart';
@@ -31,21 +31,23 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<Map<String, String>> dailyQuotes = [
     {
-      "quote": "“Education is the passport to the future, for tomorrow belongs to those who prepare for it today.”",
-      "author": "Malcolm X"
+      "quote":
+          "“Education is the passport to the future, for tomorrow belongs to those who prepare for it today.”",
+      "author": "Malcolm X",
     },
     {
       "quote": "“The expert in anything was once a beginner.”",
-      "author": "Helen Hayes"
+      "author": "Helen Hayes",
     },
     {
-      "quote": "“Success is the sum of small efforts, repeated day in and day out.”",
-      "author": "Robert Collier"
+      "quote":
+          "“Success is the sum of small efforts, repeated day in and day out.”",
+      "author": "Robert Collier",
     },
     {
       "quote": "“Focus on your goal. Don't look in any direction but ahead.”",
-      "author": "Anonymous"
-    }
+      "author": "Anonymous",
+    },
   ];
 
   late Map<String, String> activeQuote;
@@ -63,7 +65,9 @@ class _HomeScreenState extends State<HomeScreen> {
       final prefs = await SharedPreferences.getInstance();
       final localName = prefs.getString('user_name');
       if (localName != null && localName.isNotEmpty && mounted) {
-        setState(() { fullName = localName; });
+        setState(() {
+          fullName = localName;
+        });
       }
 
       // Then try Supabase for the most up-to-date name
@@ -71,8 +75,15 @@ class _HomeScreenState extends State<HomeScreen> {
       if (user != null) {
         // Also check user metadata from registration
         final meta = user.userMetadata;
-        if (fullName == null && meta != null && meta['full_name'] != null && meta['full_name'].toString().isNotEmpty) {
-          if (mounted) setState(() { fullName = meta['full_name'].toString(); });
+        if (fullName == null &&
+            meta != null &&
+            meta['full_name'] != null &&
+            meta['full_name'].toString().isNotEmpty) {
+          if (mounted) {
+            setState(() {
+              fullName = meta['full_name'].toString();
+            });
+          }
         }
 
         try {
@@ -81,16 +92,24 @@ class _HomeScreenState extends State<HomeScreen> {
               .select('full_name')
               .eq('id', user.id)
               .maybeSingle();
-          if (data != null && data['full_name'] != null && data['full_name'].toString().isNotEmpty) {
+          if (data != null &&
+              data['full_name'] != null &&
+              data['full_name'].toString().isNotEmpty) {
             final name = data['full_name'].toString();
             await prefs.setString('user_name', name);
-            if (mounted) setState(() { fullName = name; });
+            if (mounted) {
+              setState(() {
+                fullName = name;
+              });
+            }
           }
         } catch (_) {}
       }
     } catch (_) {}
     if (mounted) {
-      setState(() { isProfileLoading = false; });
+      setState(() {
+        isProfileLoading = false;
+      });
     }
   }
 
@@ -128,15 +147,24 @@ class _HomeScreenState extends State<HomeScreen> {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               title: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.red.shade600, size: 28),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.red.shade600,
+                    size: 28,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       "Delete Account?",
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 20),
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
                     ),
                   ),
                 ],
@@ -169,7 +197,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
                   Text(
                     'Type "DELETE" to confirm:',
-                    style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w500),
+                    style: GoogleFonts.outfit(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextField(
@@ -177,25 +208,43 @@ class _HomeScreenState extends State<HomeScreen> {
                     enabled: !isDeleting,
                     decoration: InputDecoration(
                       hintText: "DELETE",
-                      hintStyle: GoogleFonts.outfit(color: Colors.grey.shade400),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      hintStyle: GoogleFonts.outfit(
+                        color: Colors.grey.shade400,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.red.shade400, width: 2),
+                        borderSide: BorderSide(
+                          color: Colors.red.shade400,
+                          width: 2,
+                        ),
                       ),
                     ),
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, letterSpacing: 2),
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
                     onChanged: (_) => setDialogState(() {}),
                   ),
                 ],
               ),
               actions: [
                 TextButton(
-                  onPressed: isDeleting ? null : () => Navigator.pop(dialogCtx, false),
+                  onPressed: isDeleting
+                      ? null
+                      : () => Navigator.pop(dialogCtx, false),
                   child: Text(
                     "Cancel",
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: Colors.grey.shade600),
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey.shade600,
+                    ),
                   ),
                 ),
                 ElevatedButton.icon(
@@ -203,7 +252,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? const SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Icon(Icons.delete_forever_rounded, size: 18),
                   label: Text(
@@ -213,15 +265,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red.shade600,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                   ),
-                  onPressed: confirmController.text.trim() == "DELETE" && !isDeleting
+                  onPressed:
+                      confirmController.text.trim() == "DELETE" && !isDeleting
                       ? () async {
                           setDialogState(() => isDeleting = true);
                           try {
                             await auth.deleteAccount();
-                            if (dialogCtx.mounted) Navigator.pop(dialogCtx, true);
+                            if (dialogCtx.mounted) {
+                              Navigator.pop(dialogCtx, true);
+                            }
                           } catch (e) {
                             setDialogState(() => isDeleting = false);
                             if (dialogCtx.mounted) {
@@ -254,7 +314,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final user = auth.currentUser;
-    final displayName = fullName ?? (user?.email?.split('@').first ?? "Student");
+    final displayName =
+        fullName ?? (user?.email?.split('@').first ?? "Student");
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -268,7 +329,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.account_circle_rounded, color: Color(0xFF0F766E)),
+            icon: const Icon(
+              Icons.account_circle_rounded,
+              color: Color(0xFF0F766E),
+            ),
             onPressed: () {
               Navigator.push(
                 context,
@@ -305,7 +369,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       radius: 30,
                       backgroundColor: Colors.white24,
                       child: Text(
-                        displayName.isNotEmpty ? displayName.substring(0, 1).toUpperCase() : "S",
+                        displayName.isNotEmpty
+                            ? displayName.substring(0, 1).toUpperCase()
+                            : "S",
                         style: GoogleFonts.outfit(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -342,7 +408,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white70,
+                    ),
                   ],
                 ),
               ),
@@ -363,7 +432,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.pop(context);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const ProfileScreen(),
+                        ),
                       ).then((_) => _loadProfile());
                     },
                   ),
@@ -374,7 +445,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.pop(context);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const CourseManagerScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const CourseManagerScreen(),
+                        ),
                       );
                     },
                   ),
@@ -385,7 +458,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.pop(context);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const CgpaSimulatorScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const CgpaSimulatorScreen(),
+                        ),
                       );
                     },
                   ),
@@ -407,7 +482,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.pop(context);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const FocusFlashcardsScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const FocusFlashcardsScreen(),
+                        ),
                       );
                     },
                   ),
@@ -418,7 +495,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.pop(context);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const StudyPlannerScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const StudyPlannerScreen(),
+                        ),
                       );
                     },
                   ),
@@ -429,7 +508,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.pop(context);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const ChatbotScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const ChatbotScreen(),
+                        ),
                       );
                     },
                   ),
@@ -440,7 +521,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.pop(context);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const ResourcesTutorScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const ResourcesTutorScreen(),
+                        ),
                       );
                     },
                   ),
@@ -451,8 +534,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         value: themeProvider.isDarkMode,
                         activeThumbColor: const Color(0xFF14B8A6),
                         secondary: Icon(
-                          themeProvider.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                          color: themeProvider.isDarkMode ? const Color(0xFF14B8A6) : const Color(0xFFF59E0B),
+                          themeProvider.isDarkMode
+                              ? Icons.dark_mode_rounded
+                              : Icons.light_mode_rounded,
+                          color: themeProvider.isDarkMode
+                              ? const Color(0xFF14B8A6)
+                              : const Color(0xFFF59E0B),
                         ),
                         title: Text(
                           "Night Mode",
@@ -489,9 +576,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(bottom: 16),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+              ).copyWith(bottom: 16),
               child: ListTile(
-                leading: Icon(Icons.delete_forever_rounded, color: Colors.red.shade400),
+                leading: Icon(
+                  Icons.delete_forever_rounded,
+                  color: Colors.red.shade400,
+                ),
                 title: Text(
                   "Delete Account",
                   style: GoogleFonts.outfit(
@@ -528,7 +620,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: const Color(0xFF0F766E).withValues(alpha: 0.2),
                     blurRadius: 15,
                     offset: const Offset(0, 8),
-                  )
+                  ),
                 ],
               ),
               child: Row(
@@ -542,7 +634,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: const CircleAvatar(
                       radius: 30,
                       backgroundColor: Colors.white,
-                      child: Icon(Icons.auto_stories_rounded, size: 35, color: Color(0xFF0F766E)),
+                      child: Icon(
+                        Icons.auto_stories_rounded,
+                        size: 35,
+                        color: Color(0xFF0F766E),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -568,7 +664,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -590,15 +686,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: isDark ? const Color(0xFF78350F) : const Color(0xFFFDE68A),
+                      color: isDark
+                          ? const Color(0xFF78350F)
+                          : const Color(0xFFFDE68A),
                       width: 1.5,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.05 : 0.1),
+                        color: const Color(
+                          0xFFF59E0B,
+                        ).withValues(alpha: isDark ? 0.05 : 0.1),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
-                      )
+                      ),
                     ],
                   ),
                   child: Column(
@@ -609,10 +709,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                              color: const Color(
+                                0xFFF59E0B,
+                              ).withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.lightbulb_rounded, color: Color(0xFFD97706), size: 20),
+                            child: const Icon(
+                              Icons.lightbulb_rounded,
+                              color: Color(0xFFD97706),
+                              size: 20,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Text(
@@ -620,7 +726,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: GoogleFonts.outfit(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
+                              color: isDark
+                                  ? const Color(0xFFFBBF24)
+                                  : const Color(0xFF92400E),
                             ),
                           ),
                         ],
@@ -632,7 +740,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: 15,
                           fontStyle: FontStyle.italic,
                           height: 1.5,
-                          color: isDark ? const Color(0xFFFEF3C7) : const Color(0xFF78350F),
+                          color: isDark
+                              ? const Color(0xFFFEF3C7)
+                              : const Color(0xFF78350F),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -643,7 +753,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: GoogleFonts.outfit(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309),
+                            color: isDark
+                                ? const Color(0xFFF59E0B)
+                                : const Color(0xFFB45309),
                           ),
                         ),
                       ),
@@ -660,7 +772,9 @@ class _HomeScreenState extends State<HomeScreen> {
               style: GoogleFonts.outfit(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Theme.of(context).textTheme.titleLarge?.color ?? const Color(0xFF1E293B),
+                color:
+                    Theme.of(context).textTheme.titleLarge?.color ??
+                    const Color(0xFF1E293B),
               ),
             ),
             const SizedBox(height: 15),
@@ -754,21 +868,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _dashboardCard(
-    String title,
-    IconData icon,
-    Color color,
-    Widget page,
-  ) {
+  Widget _dashboardCard(String title, IconData icon, Color color, Widget page) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color lightColor = Color.lerp(color, isDark ? Colors.black : Colors.white, 0.4)!;
+    final Color lightColor = Color.lerp(
+      color,
+      isDark ? Colors.black : Colors.white,
+      0.4,
+    )!;
 
     return PressableScale(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => page),
-        );
+        Navigator.push(context, MaterialPageRoute(builder: (_) => page));
       },
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -784,7 +894,7 @@ class _HomeScreenState extends State<HomeScreen> {
               color: color.withValues(alpha: isDark ? 0.4 : 0.25),
               blurRadius: 14,
               offset: const Offset(0, 6),
-            )
+            ),
           ],
         ),
         child: Column(
@@ -797,11 +907,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: Colors.white.withValues(alpha: 0.25),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 30,
-                color: Colors.white,
-              ),
+              child: Icon(icon, size: 30, color: Colors.white),
             ),
             const SizedBox(height: 12),
             Text(
@@ -815,7 +921,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Shadow(
                     color: Colors.black.withValues(alpha: 0.2),
                     blurRadius: 4,
-                  )
+                  ),
                 ],
               ),
             ),
